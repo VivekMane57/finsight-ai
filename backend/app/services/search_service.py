@@ -1,9 +1,14 @@
 import pickle
 import numpy as np
+from langsmith import traceable
 
 from backend.app.services.embedding_service import EmbeddingService
 from backend.app.services.bm25_store import BM25Store
 from backend.app.services.reranker_service import RerankerService
+
+# Traced separately, so LangSmith shows where the search time goes.
+embed_query = traceable(name="Query Embedding")(EmbeddingService.create_query_embedding)
+rerank = traceable(name="Rerank")(RerankerService.rerank)
 
 
 def fuse(*rankings):
@@ -18,6 +23,7 @@ def fuse(*rankings):
 class SearchService:
 
     @staticmethod
+    @traceable(name="FinSight Search")
     def search(query, top_k=5):
         """Return the reranker's top_k chunks, plus top_k // 2 more that FAISS and
         BM25 rank highly. The reranker tends to push down number-heavy tables."""
@@ -28,8 +34,7 @@ class SearchService:
         with open("vectorstore/chunks.pkl", "rb") as f:
             chunks = pickle.load(f)
 
-        query_embedding = EmbeddingService.create_query_embedding(query)
-        query_embedding = np.array(query_embedding).astype("float32")
+        query_embedding = np.array(embed_query(query)).astype("float32")
 
         candidate_k = max(top_k * 4, 20)
 
@@ -44,7 +49,7 @@ class SearchService:
         ]
 
         # Score every candidate once, then pick from the two rankings.
-        reranked = RerankerService.rerank(
+        reranked = rerank(
             query=query,
             documents=candidates,
             top_k=len(candidates)

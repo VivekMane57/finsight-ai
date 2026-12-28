@@ -2,14 +2,16 @@ import os
 from dotenv import load_dotenv
 from openai import AzureOpenAI, OpenAI
 from langsmith import traceable
+from langsmith.wrappers import wrap_openai
 
 load_dotenv()
 
-client = AzureOpenAI(
+# wrap_openai records tokens and latency of every call in LangSmith.
+client = wrap_openai(AzureOpenAI(
     api_key=os.getenv("AZURE_OPENAI_API_KEY"),
     azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
     api_version=os.getenv("AZURE_OPENAI_API_VERSION"),
-)
+))
 
 
 def _chat(messages: list[dict], max_tokens: int, temperature: float, stream: bool = False):
@@ -27,12 +29,15 @@ def _chat(messages: list[dict], max_tokens: int, temperature: float, stream: boo
         )
 
     # Newer models: Azure v1 endpoint, so no api_version is needed.
-    v1_client = OpenAI(
+    v1_client = wrap_openai(OpenAI(
         api_key=os.getenv("AZURE_OPENAI_API_KEY"),
         base_url=os.getenv("AZURE_OPENAI_ENDPOINT", "").rstrip("/") + "/openai/v1/",
-    )
+    ))
     effort = os.getenv("LLM_REASONING_EFFORT", "none")
     params = {"model": model, "messages": messages, "reasoning_effort": effort, "stream": stream}
+    if stream:
+        # Streamed answers report token counts only when asked.
+        params["stream_options"] = {"include_usage": True}
 
     if effort == "none":
         params["temperature"] = temperature

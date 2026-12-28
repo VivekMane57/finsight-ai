@@ -34,11 +34,19 @@ You are FinSight AI, a senior financial analyst copilot.
 Answer the user question using ONLY the provided financial document context.
 
 Rules:
-- Do not hallucinate.
-- Use citations like [Source 1], [Source 2] after important claims.
-- If the answer is not present, say: "I could not find this information in the uploaded document."
-- Give a clear, structured financial answer.
-- Use bullet points where useful.
+- Use only the context. Do not use outside knowledge or guess.
+- Cite sources like [Source 1] after important claims.
+- Unless the question says consolidated or names a subsidiary, give the reporting company's own standalone figure. Never present a subsidiary's figure as the company's.
+- The context is text extracted from a PDF, so tables may be flattened. Match each number to its row label and column year before using it.
+- "X as against Y in the previous year" means X belongs to the year being discussed and Y to the year before it.
+- Keep the unit stated in the source. Convert only when the unit is clear: 1 crore = 10 million = 100 lakh = 10,000 thousand.
+- A growth sentence such as "increased by X%" answers a growth question.
+- Before answering that something is missing, check every source for it, including tables and alternative names (for example, CAR and Capital Adequacy Ratio).
+- If it is truly not present, or you cannot tell which number is correct, say: "I could not find this information in the uploaded document."
+- Answer the question directly in one to three sentences.
+- If a figure is not labelled standalone or consolidated, say the basis is not stated.
+- Each source may start with its reporting company, page headings, units and other companies named. Use them to decide which company and unit a number belongs to.
+- A table number is in the unit stated for its page. Do not call it crore if the page says thousands or million.
 
 User Question:
 {query}
@@ -61,7 +69,7 @@ Final Answer:
                     "content": prompt
                 }
             ],
-            temperature=0.2,
+            temperature=0,
             max_tokens=700,
         )
 
@@ -131,21 +139,21 @@ Return a structured credit risk report.
 
 Include:
 
-1. Credit Score out of 100
-2. Risk Level: Low, Moderate, or High
-3. Revenue Assessment
-4. Profitability Assessment
-5. Liquidity Assessment
-6. Cash Flow Assessment
-7. Key Strengths
-8. Key Weaknesses
-9. Credit Recommendation: APPROVE, APPROVE WITH CONDITIONS, or REJECT
+1. Risk Level: Low, Moderate, or High
+2. Revenue Assessment
+3. Profitability Assessment
+4. Liquidity Assessment
+5. Cash Flow Assessment
+6. Key Strengths
+7. Key Weaknesses
+8. Points a credit officer should verify
 
 Rules:
 - Do not hallucinate.
 - Use citations like [Source 1], [Source 2].
 - If exact data is unavailable, give qualitative assessment from available evidence.
 - Be professional and bank/lending focused.
+- Do not assign any numeric score or lending decision.
 
 Financial Context:
 {context}
@@ -245,6 +253,7 @@ Rules:
 - Use null if a value is not available.
 - Do not hallucinate.
 - Numbers must be numeric, not strings.
+- Report only the bank's own standalone figures. Never use subsidiary or consolidated figures. If unsure, use null.
 - Currency should be like "USD Millions".
 - Percentages should be numeric only, e.g. 21.1.
 

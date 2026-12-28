@@ -14,7 +14,7 @@ class QueryRequest(BaseModel):
 @router.post("/query")
 def query_documents(data: QueryRequest):
 
-    sources = SearchService.search(data.query)
+    sources = SearchService.search(data.query, top_k=8)
 
     answer = LLMService.generate_answer(
         query=data.query,

@@ -21,20 +21,13 @@ Act as a Senior Equity Research Analyst.
 
 Generate:
 
-1. Investment Score (0-100)
-2. Bull Case
-3. Bear Case
-4. Growth Drivers
-5. Risks
-6. Valuation Perspective
-7. Final Recommendation
+1. Bull Case
+2. Bear Case
+3. Growth Drivers
+4. Risks
+5. Valuation Perspective
 
-Recommendation must be one of:
-
-BUY
-HOLD
-SELL
-
+Do not assign any numeric score or a BUY, HOLD or SELL recommendation.
 Use only provided evidence.
 """
 

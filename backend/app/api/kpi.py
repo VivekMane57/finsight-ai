@@ -3,6 +3,7 @@ import json
 
 from backend.app.services.search_service import SearchService
 from backend.app.services.llm_service import LLMService
+from backend.app.services.bank_kpi import extract_bank_kpis
 
 router = APIRouter()
 
@@ -10,16 +11,18 @@ router = APIRouter()
 @router.get("/financial-kpis")
 def financial_kpis():
 
-    query = """
-    revenue gross profit operating profit net profit operating margin
-    net margin EPS earnings per share operating cash flow free cash flow
-    total assets total liabilities fiscal year financial highlights
-    """
-
-    sources = SearchService.search(
-        query=query,
-        top_k=10
-    )
+    queries = [
+        "standalone net revenue for the year and growth",
+        "standalone net profit and basic earnings per share",
+        "standalone balance sheet total assets",
+        "standalone cash flow from operating activities",
+    ]
+    sources, seen = [], set()
+    for q in queries:
+        for s in SearchService.search(query=q, top_k=3):
+            if s["chunk"] not in seen:
+                seen.add(s["chunk"])
+                sources.append({**s, "source_id": len(sources) + 1})
 
     raw_kpis = LLMService.extract_kpis(
         sources=sources
@@ -53,3 +56,8 @@ def financial_kpis():
         "sources_used": len(sources),
         "sources": sources
     }
+
+
+@router.get("/bank-kpis")
+def bank_kpis():
+    return {"analysis_type": "bank_kpi_extraction", "metrics": extract_bank_kpis()}

@@ -14,27 +14,16 @@ services:
       - ./vectorstore:/app/vectorstore
 
   frontend:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
     container_name: finsight-frontend
 
-    command: >
-      streamlit run frontend/app.py
-      --server.address 0.0.0.0
-      --server.port 8501
-
     ports:
-      - "8501:8501"
+      - "5173:5173"
+
+    environment:
+      - API_TARGET=http://backend:8000
 
     depends_on:
       - backend
-
-    env_file:
-      - .env
-
-    environment:
-      - API_URL=http://backend:8000
-
-    volumes:
-      - ./uploads:/app/uploads
-      - ./vectorstore:/app/vectorstore
-      

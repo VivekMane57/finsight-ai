@@ -29,3 +29,6 @@ langchain-text-splitters
 
 langsmith
 gunicorn
+datasets==5.0.0
+ragas==0.4.3
+sentence-transformers==5.6.1

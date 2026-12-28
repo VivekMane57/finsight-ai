@@ -22,8 +22,11 @@ export const Status = ({ loading, error, text = 'Processing…' }: { loading: bo
   </>
 )
 
+// Shows citations such as [Source 1] or [Sources 5, 8] in bold.
+const boldCitations = (text: string) => text.replace(/(?<!\*\*)\[Sources?\s[^\]\n]*\]/g, '**$&**')
+
 export const Report = ({ text }: { text: string }) => (
-  <div className="report"><Markdown remarkPlugins={[remarkGfm]}>{text}</Markdown></div>
+  <div className="report"><Markdown remarkPlugins={[remarkGfm]}>{boldCitations(text)}</Markdown></div>
 )
 
 export function Evidence({ sources }: { sources?: Source[] }) {

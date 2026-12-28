@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Documents, { type Indexed } from './pages/Documents'
 import Ask from './pages/Ask'
 import Reports from './pages/Reports'
@@ -8,7 +8,6 @@ import Evaluation from './pages/Evaluation'
 
 const PAGES = [
   { id: 'docs', name: 'Documents', title: 'Document register' },
-  { id: 'ask', name: 'Enquiry', title: 'Report enquiry' },
   { id: 'reports', name: 'Reports', title: 'Analyst reports' },
   { id: 'kpis', name: 'Financials', title: 'Key financial indicators' },
   { id: 'credit', name: 'Credit Assessment', title: 'Retail credit assessment' },
@@ -19,11 +18,18 @@ export default function App() {
   const [page, setPage] = useState<(typeof PAGES)[number]['id']>('docs')
   const [doc, setDoc] = useState<Indexed | null>(null)
   const current = PAGES.find((p) => p.id === page)!
+  const enquiry = useRef<HTMLDivElement>(null)
+  // The enquiry box appears under Documents after an upload.
+  const showEnquiry = page === 'docs' && doc !== null
+
+  function indexed(d: Indexed) {
+    setDoc(d)
+    setTimeout(() => enquiry.current?.scrollIntoView({ behavior: 'smooth' }), 100)
+  }
 
   // Pages stay mounted so results survive switching sections.
   const views = {
-    docs: <Documents doc={doc} onIndexed={setDoc} />,
-    ask: <Ask />,
+    docs: <Documents doc={doc} onIndexed={indexed} />,
     reports: <Reports />,
     kpis: <KpisPage />,
     credit: <CreditRisk />,
@@ -50,6 +56,7 @@ export default function App() {
       <main className="wrap">
         <h1>{current.title}</h1>
         {PAGES.map((p) => <div key={p.id} hidden={page !== p.id}>{views[p.id]}</div>)}
+        <div ref={enquiry} hidden={!showEnquiry}><Ask key={doc?.filename ?? ''} /></div>
       </main>
       <footer className="wrap">For analysis and education only. Verify every figure against the source document.</footer>
     </>

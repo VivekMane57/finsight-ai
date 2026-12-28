@@ -12,7 +12,7 @@ client = AzureOpenAI(
 )
 
 
-def _chat(messages: list[dict], max_tokens: int, temperature: float):
+def _chat(messages: list[dict], max_tokens: int, temperature: float, stream: bool = False):
     """Chat call that works for gpt-4o-mini and for GPT-5 / GPT-6 deployments."""
     model = os.getenv("AZURE_OPENAI_DEPLOYMENT", "")
 
@@ -23,6 +23,7 @@ def _chat(messages: list[dict], max_tokens: int, temperature: float):
             messages=messages,
             temperature=temperature,
             max_tokens=max_tokens,
+            stream=stream,
         )
 
     # Newer models: Azure v1 endpoint, so no api_version is needed.
@@ -31,7 +32,7 @@ def _chat(messages: list[dict], max_tokens: int, temperature: float):
         base_url=os.getenv("AZURE_OPENAI_ENDPOINT", "").rstrip("/") + "/openai/v1/",
     )
     effort = os.getenv("LLM_REASONING_EFFORT", "none")
-    params = {"model": model, "messages": messages, "reasoning_effort": effort}
+    params = {"model": model, "messages": messages, "reasoning_effort": effort, "stream": stream}
 
     if effort == "none":
         params["temperature"] = temperature
@@ -41,6 +42,15 @@ def _chat(messages: list[dict], max_tokens: int, temperature: float):
         params["max_completion_tokens"] = max_tokens + 4000
 
     return v1_client.chat.completions.create(**params)
+
+
+# Shared by the long reports, where flattened tables caused year and basis mix-ups.
+TABLE_RULES = """
+Rules for reading numbers:
+- Tables are flattened text. The first figure under a row label usually belongs to the latest year and the second to the year before. Check this against the column headings.
+- If you cannot tell which year or column a figure belongs to, leave it out.
+- Say whether each figure is standalone or consolidated. Never mix the two in one comparison, and never assume a basis that the source does not state.
+"""
 
 
 class LLMService:
@@ -55,8 +65,7 @@ class LLMService:
         return context
 
     @staticmethod
-    @traceable(name="FinSight Generate Answer")
-    def generate_answer(query: str, sources: list[dict]) -> str:
+    def _answer_messages(query: str, sources: list[dict]) -> list[dict]:
         context = LLMService._build_context(sources)
 
         prompt = f"""
@@ -88,22 +97,41 @@ Retrieved Financial Context:
 Final Answer:
 """
 
+        return [
+            {
+                "role": "system",
+                "content": "You are FinSight AI, a financial intelligence copilot for analysts, bankers, auditors, and credit risk teams."
+            },
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ]
+
+    @staticmethod
+    @traceable(name="FinSight Generate Answer")
+    def generate_answer(query: str, sources: list[dict]) -> str:
         response = _chat(
-            messages=[
-                {
-                    "role": "system",
-                    "content": "You are FinSight AI, a financial intelligence copilot for analysts, bankers, auditors, and credit risk teams."
-                },
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ],
+            messages=LLMService._answer_messages(query, sources),
             temperature=0,
             max_tokens=700,
         )
-
         return response.choices[0].message.content
+
+    @staticmethod
+    @traceable(name="FinSight Stream Answer")
+    def stream_answer(query: str, sources: list[dict]):
+        """Same prompt as generate_answer, but yields the text as it is written."""
+        response = _chat(
+            messages=LLMService._answer_messages(query, sources),
+            temperature=0,
+            max_tokens=700,
+            stream=True,
+        )
+        for part in response:
+            # Azure can send parts with no choices (content filter results).
+            if part.choices and part.choices[0].delta.content:
+                yield part.choices[0].delta.content
 
     @staticmethod
     @traceable(name="FinSight Financial Summary")
@@ -120,7 +148,7 @@ Important:
 - Use citations like [Source 1], [Source 2].
 - If exact numbers are not available, summarize trends and evidence qualitatively.
 - Do not hallucinate numbers.
-
+{TABLE_RULES}
 Report Format:
 
 1. Executive Summary
@@ -183,7 +211,7 @@ Rules:
 - If exact data is unavailable, give qualitative assessment from available evidence.
 - Be professional and bank/lending focused.
 - Do not assign any numeric score or lending decision.
-
+{TABLE_RULES}
 Financial Context:
 {context}
 
@@ -221,7 +249,7 @@ Rules:
 - Use citations like [Source 1], [Source 2].
 - If exact valuation data is unavailable, say that valuation is qualitative.
 - Do not provide personal financial advice.
-
+{TABLE_RULES}
 Financial Context:
 {context}
 

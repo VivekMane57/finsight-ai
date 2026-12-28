@@ -2,7 +2,7 @@ from typing import TypedDict, List, Dict
 
 from langgraph.graph import StateGraph, END
 
-from backend.app.services.search_service import SearchService
+from backend.app.services.report_search import search_report
 from backend.app.services.llm_service import LLMService
 
 
@@ -17,10 +17,7 @@ class FinancialAgentState(TypedDict):
 def retrieval_agent(state: FinancialAgentState):
     query = state["query"]
 
-    sources = SearchService.search(
-        query=query,
-        top_k=10
-    )
+    sources = search_report(query)
 
     state["sources"] = sources
     return state

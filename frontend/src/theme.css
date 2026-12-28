@@ -1,0 +1,38 @@
+/* Indian banking portal look. Loaded after styles.css. */
+:root { --brand:#0b3c7d; --accent:#e8730c; --cta:#b45309; --bg:#f2f5fa; --line:#d5deea; --head:#eaf1fb; --ink:#111923; --muted:#46505c; }
+body { font-family:Arial,Helvetica,sans-serif; }
+input::file-selector-button { font:inherit; }
+
+/* Header */
+.masthead { border-top:0; border-bottom:3px solid var(--accent); }
+.masthead b { font:bold 26px Georgia,serif; }
+.masthead b::before { content:"₹"; display:inline-block; width:34px; height:34px; margin-right:10px; border-radius:6px; background:var(--brand); color:#fff; font-size:20px; line-height:34px; text-align:center; vertical-align:3px; }
+
+/* Menu */
+.menu { position:sticky; top:0; z-index:10; background:linear-gradient(#0f4a96,#0b3c7d); box-shadow:0 2px 6px #0b3c7d33; }
+.menu button { color:#fff; font-weight:bold; }
+.menu button[aria-current] { background:#fff; color:var(--brand); border-bottom-color:var(--accent); }
+main > div:last-child { scroll-margin-top:60px; }
+
+/* Headings and cards */
+h1 { font:normal 20px Georgia,serif; }
+.card { border-radius:4px; box-shadow:0 1px 3px #0b3c7d14; }
+.card > h3 { border-left:4px solid var(--accent); font-size:14px; }
+
+/* Buttons and inputs */
+button { background:var(--cta); border-color:var(--cta); border-radius:3px; }
+input:focus { border-color:var(--brand); }
+
+/* Tables */
+table { font-size:13px; }
+th { background:var(--brand); color:#fff; border-color:#2a5796; font-weight:bold; }
+tbody tr:nth-child(even) { background:#f6f9fd; }
+tbody tr:hover { background:#fff4e6; }
+td a { color:var(--brand); font-weight:bold; }
+
+/* Suggested questions and answers */
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { border:1px solid var(--line); border-radius:16px; background:var(--head); text-decoration:none; padding:5px 14px; }
+.chip:hover:not(:disabled) { border-color:var(--accent); }
+.question { color:var(--brand); }
+footer { border-top:2px solid var(--brand); }

@@ -6,10 +6,21 @@ from backend.app.services.bm25_store import BM25Store
 from backend.app.services.reranker_service import RerankerService
 
 
+def fuse(*rankings):
+    """Reciprocal rank fusion: favours chunks that several rankings place high."""
+    scores = {}
+    for ranking in rankings:
+        for rank, chunk in enumerate(ranking, start=1):
+            scores[chunk] = scores.get(chunk, 0) + 1 / (60 + rank)
+    return sorted(scores, key=scores.get, reverse=True)
+
+
 class SearchService:
 
     @staticmethod
     def search(query, top_k=5):
+        """Return the reranker's top_k chunks, plus top_k // 2 more that FAISS and
+        BM25 rank highly. The reranker tends to push down number-heavy tables."""
 
         with open("vectorstore/faiss_index.pkl", "rb") as f:
             index = pickle.load(f)
@@ -24,47 +35,33 @@ class SearchService:
 
         distances, indices = index.search(query_embedding, candidate_k)
 
-        faiss_results = []
-
-        for idx in indices[0]:
-            if idx != -1 and idx < len(chunks):
-                faiss_results.append(chunks[idx])
-
+        faiss_results = [chunks[i] for i in indices[0] if i != -1 and i < len(chunks)]
         bm25_results = BM25Store.search(query, candidate_k)
 
-        hybrid_chunks = []
-        seen = set()
+        candidates = [
+            {"source_id": i, "chunk": chunk}
+            for i, chunk in enumerate(dict.fromkeys(faiss_results + bm25_results), start=1)
+        ]
 
-        for chunk in faiss_results + bm25_results:
-            if chunk not in seen:
-                hybrid_chunks.append(chunk)
-                seen.add(chunk)
-
-        candidate_sources = []
-
-        for i, chunk in enumerate(hybrid_chunks, start=1):
-            candidate_sources.append(
-                {
-                    "source_id": i,
-                    "chunk": chunk
-                }
-            )
-
-        reranked_sources = RerankerService.rerank(
+        # Score every candidate once, then pick from the two rankings.
+        reranked = RerankerService.rerank(
             query=query,
-            documents=candidate_sources,
-            top_k=top_k
+            documents=candidates,
+            top_k=len(candidates)
         )
 
-        final_sources = []
+        selected = reranked[:top_k]
+        chosen = {source["chunk"] for source in selected}
+        by_chunk = {source["chunk"]: source for source in reranked}
 
-        for i, source in enumerate(reranked_sources, start=1):
-            final_sources.append(
-                {
-                    "source_id": i,
-                    "chunk": source["chunk"],
-                    "rerank_score": source.get("rerank_score")
-                }
-            )
+        extra = [c for c in fuse(faiss_results, bm25_results) if c not in chosen and c in by_chunk]
+        selected += [by_chunk[c] for c in extra[:top_k // 2]]
 
-        return final_sources
+        return [
+            {
+                "source_id": i,
+                "chunk": source["chunk"],
+                "rerank_score": source.get("rerank_score")
+            }
+            for i, source in enumerate(selected, start=1)
+        ]

@@ -1,4 +1,4 @@
-from backend.app.services.search_service import SearchService
+from backend.app.services.report_search import search_report
 from backend.app.services.llm_service import LLMService
 
 
@@ -7,14 +7,7 @@ class InvestmentAgent:
     @staticmethod
     def analyze():
 
-        sources = SearchService.search(
-            """
-            revenue growth profitability operating margin
-            net margin cash flow risks market position
-            investment outlook
-            """,
-            top_k=10
-        )
+        sources = search_report("revenue growth market position investment outlook")
 
         prompt = """
 Act as a Senior Equity Research Analyst.

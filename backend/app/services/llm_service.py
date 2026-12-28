@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from openai import AzureOpenAI
+from openai import AzureOpenAI, OpenAI
 from langsmith import traceable
 
 load_dotenv()
@@ -10,6 +10,37 @@ client = AzureOpenAI(
     azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
     api_version=os.getenv("AZURE_OPENAI_API_VERSION"),
 )
+
+
+def _chat(messages: list[dict], max_tokens: int, temperature: float):
+    """Chat call that works for gpt-4o-mini and for GPT-5 / GPT-6 deployments."""
+    model = os.getenv("AZURE_OPENAI_DEPLOYMENT", "")
+
+    # Older models (gpt-4o-mini): same call as before.
+    if not model.lower().startswith(("gpt-5", "gpt-6")):
+        return client.chat.completions.create(
+            model=model,
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+
+    # Newer models: Azure v1 endpoint, so no api_version is needed.
+    v1_client = OpenAI(
+        api_key=os.getenv("AZURE_OPENAI_API_KEY"),
+        base_url=os.getenv("AZURE_OPENAI_ENDPOINT", "").rstrip("/") + "/openai/v1/",
+    )
+    effort = os.getenv("LLM_REASONING_EFFORT", "none")
+    params = {"model": model, "messages": messages, "reasoning_effort": effort}
+
+    if effort == "none":
+        params["temperature"] = temperature
+        params["max_completion_tokens"] = max_tokens
+    else:
+        # Reasoning tokens count against this limit, so leave extra room.
+        params["max_completion_tokens"] = max_tokens + 4000
+
+    return v1_client.chat.completions.create(**params)
 
 
 class LLMService:
@@ -57,8 +88,7 @@ Retrieved Financial Context:
 Final Answer:
 """
 
-        response = client.chat.completions.create(
-            model=os.getenv("AZURE_OPENAI_DEPLOYMENT"),
+        response = _chat(
             messages=[
                 {
                     "role": "system",
@@ -107,8 +137,7 @@ Retrieved Financial Context:
 Final Financial Analyst Report:
 """
 
-        response = client.chat.completions.create(
-            model=os.getenv("AZURE_OPENAI_DEPLOYMENT"),
+        response = _chat(
             messages=[
                 {
                     "role": "system",
@@ -161,8 +190,7 @@ Financial Context:
 Final Credit Risk Report:
 """
 
-        response = client.chat.completions.create(
-            model=os.getenv("AZURE_OPENAI_DEPLOYMENT"),
+        response = _chat(
             messages=[
                 {
                     "role": "system",
@@ -200,8 +228,7 @@ Financial Context:
 Final Report:
 """
 
-        response = client.chat.completions.create(
-            model=os.getenv("AZURE_OPENAI_DEPLOYMENT"),
+        response = _chat(
             messages=[
                 {
                     "role": "system",
@@ -263,8 +290,7 @@ Financial Context:
 Valid JSON:
 """
 
-        response = client.chat.completions.create(
-            model=os.getenv("AZURE_OPENAI_DEPLOYMENT"),
+        response = _chat(
             messages=[
                 {
                     "role": "system",

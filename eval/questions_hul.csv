@@ -1,0 +1,21 @@
+id,question,expected,note
+H1,What is HUL's consolidated revenue from operations for FY26?,64468,HUL FY26 results (Rs crore)
+H2,What is HUL's standalone revenue from operations for FY26?,61975,HUL FY26 results (Rs crore)
+H3,What was HUL's turnover in FY26?,63763,Highlights
+H4,What is the consolidated profit after tax from continuing operations for FY26?,10652,HUL FY26 results (Rs crore)
+H5,"What is the standalone total profit for FY26, including discontinued operations?",15427,HUL FY26 results (Rs crore)
+H6,What is the consolidated basic EPS from continuing operations for FY26?,45.25,Rupees
+H7,What is the total dividend per share for FY26?,41,19 interim + 22 final
+H8,What was the EBITDA margin in FY26?,23.6,percent
+H9,What is the consolidated Home Care segment revenue for FY26?,23672,HUL FY26 results (Rs crore)
+H10,What is the consolidated segment result of Foods for FY26?,2824,HUL FY26 results (Rs crore)
+H11,What is the standalone Beauty & Wellbeing segment revenue for FY26?,13684,HUL FY26 results (Rs crore)
+H12,What were the consolidated inventories as at 31 March 2026?,4789,HUL FY26 results (Rs crore)
+H13,What were the consolidated trade receivables as at 31 March 2026?,3379,HUL FY26 results (Rs crore)
+H14,What was the consolidated net cash from operating activities in FY26?,10999,HUL FY26 results (Rs crore)
+H15,By how many crore did consolidated Beauty & Wellbeing revenue grow from FY25 to FY26?,1467,14990 - 13523
+H16,By how many crore did the consolidated Personal Care segment result increase from FY25 to FY26?,174,1805 - 1631
+H17,Why did HUL's total profit jump in FY26? Mention the amount of the one-off gain.,4611,Ice Cream demerger; check manually
+N1,What will HUL's net profit be in FY30?,NOT_FOUND,Not in report
+N2,What is HUL's Gross NPA ratio?,NOT_FOUND,Not in report
+N3,How many iPhones did HUL sell in FY26?,NOT_FOUND,Not in report

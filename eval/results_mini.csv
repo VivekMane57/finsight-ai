@@ -1,0 +1,31 @@
+﻿id,question,expected,note,retrieved,correct,answer
+Q1,What is the net profit for FY25?,67347.4,Directors' report,True,True,"The net profit for HDFC Bank for FY25 is ₹67,347.4 crore, which represents a 10.7% increase from the previous year [Source 4][Source 6]."
+Q1b,What is the standalone net profit for FY25?,67347.4,Directors' report,True,True,"The standalone net profit for HDFC Bank for FY25 is ₹67,347.4 crore, which represents a 10.7% increase from the previous year [Source 4]."
+Q2,What is the net profit growth in FY25?,10.7,Directors' report,True,True,"The net profit growth for HDFC Bank in FY25 was 10.7% compared to the previous year, increasing to ₹67,347.4 crore from ₹60,812 crore in FY24 [Source 2]."
+Q3,What is the Net Interest Margin for FY25?,3.48,Directors' report,True,True,The Net Interest Margin (NIM) for HDFC Bank for FY25 was 3.48 per cent [Source 1].
+Q4,What is the Gross NPA ratio for FY25 and FY24?,1.33;1.24,Directors' report,True,True,The Gross NPA ratio for HDFC Bank is 1.33% for FY25 and 1.24% for FY24 [Source 6].
+Q5,What is the Capital Adequacy Ratio for FY25?,19.55,Basel III schedule,True,False,"The Capital Adequacy Ratio for HDFC Bank for FY25 is 19.22 per cent as of March 31, 2025 [Source 2]."
+Q6,What are the total deposits at the end of FY25?,2714715,Directors' report,True,True,"The total deposits at the end of FY25 for HDFC Bank are ₹27,14,715 crore, which represents a 14.1% increase from ₹23,79,786 crore in the previous year [Source 1]."
+Q7,What are the total advances at the end of FY25?,2619609,Directors' report,True,True,"The total advances at the end of FY25 for HDFC Bank are ₹26,19,609 crore [Source 1]."
+Q8,What is the Return on Average Assets for FY25?,1.91,FY25 highlights,True,True,The Return on Average Assets for FY25 is 1.91% [Source 1].
+Q9,What is the Net Interest Income for FY25?,122670.1,Directors' report,True,True,"The Net Interest Income for FY25 is H1,22,670.1 crore, which represents a growth of 13.0% compared to the previous year [Source 1]."
+Q10,What was the Net Interest Income for FY24?,108532.5,10-year highlights,True,True,"The Net Interest Income for FY24 was ₹1,08,532 crore, which represents a growth of 13.0% from the previous year [Source 8]."
+Q11,What is the Net NPA ratio for FY25?,0.43,Directors' report,True,True,The Net NPA ratio for FY25 is 0.43% as against 0.33% in the previous year [Source 6].
+Q12,What was the Net NPA ratio for FY24?,0.33,Directors' report,True,True,"The Net NPA ratio for FY24 was 0.43 per cent, as against 0.33 per cent in the previous year [Source 5]."
+Q13,What was the Capital Adequacy Ratio for FY24?,18.8,Basel III schedule,True,False,The Capital Adequacy Ratio for HDFC Bank for FY24 was 19.6 per cent [Source 3].
+Q14,What is the CASA ratio for FY25?,34.8,Directors' report,True,False,I could not find this information in the uploaded document.
+Q15,What is the basic earnings per share for FY25?,88.29,Directors' report,True,True,"The basic earnings per share (EPS) for HDFC Bank for FY25 is ` 88.29, which is an increase from ` 85.83 in the previous year [Source 1]."
+Q16,What is the standalone net revenue for FY25?,168302.4,Directors' report,True,True,"The standalone net revenue for HDFC Bank for FY25 is ₹168,302.4 crore, reflecting an increase of 6.7% over the previous year [Source 7]."
+Q17,What is the standalone net revenue growth in FY25?,6.7,Directors' report,True,False,"The standalone net revenue growth for HDFC Bank in FY25 was 20% year-on-year, with net revenue standing at ₹2,479 crore, up from ₹2,061 crore in the previous year [Source 1]."
+Q18,What are the standalone total assets at the end of FY25?,3910199,Balance sheet (standalone),True,True,"The standalone total assets of HDFC Bank at the end of FY25 (as of March 31, 2025) are 39,101,989,446 thousands [Source 1]."
+Q19,What are the consolidated total assets at the end of FY25?,4392417,Consolidated balance sheet,False,False,"The consolidated total assets at the end of FY25 for HDFC Bank are ₹538,148.43 crore [Source 1]."
+Q20,What is the Return on Equity for FY25?,14.6,FY25 highlights,True,False,The Return on Equity for HDFC Bank for FY25 is 16.1% [Source 4].
+Q21,What is the cost-to-income ratio for FY25?,40.5,Directors' report,True,True,"The cost-to-income ratio for HDFC Bank in FY25 is 40.5%, which represents a marginal increase from 40.2% in FY24 [Source 1]."
+Q22,What is the dividend per share for FY25?,22,FY25 highlights,True,True,"The dividend per share for FY25 is ₹22.00, which represents a rise of 12.8% from ₹19.50 in FY24 [Source 1][Source 2]."
+Q23,How many branches did the bank have at the end of FY25?,9455,Business review,True,True,"At the end of FY25, HDFC Bank had 9,455 branches as of March 31, 2025, after adding over 700 branches during the financial year [Source 8]."
+Q24,What is the Common Equity Tier 1 ratio for FY25?,17.23,Basel III schedule,True,True,The Common Equity Tier 1 (CET 1) ratio for HDFC Bank for FY25 is 17.23% [Source 1].
+N1,What is HDFC Bank's net profit for FY30?,NOT_FOUND,not in report,,False,"HDFC Bank's net profit for FY30 is not available in the provided document. The latest reported net profit is for FY2025, which is ₹67,347.4 crore, reflecting a 10.7% increase from the previous year [Source 1]."
+N2,What was Infosys's operating margin in FY25?,NOT_FOUND,not in report,,True,I could not find this information in the uploaded document.
+N3,What is HDFC Bank's share price today?,NOT_FOUND,not in report,,True,I could not find this information in the uploaded document.
+N4,What is HDFC Bank's Gross NPA target for FY28?,NOT_FOUND,not in report,,True,I could not find this information in the uploaded document.
+N5,What is HDFC Bank's net profit guidance for FY27?,NOT_FOUND,not in report,,True,I could not find this information in the uploaded document.

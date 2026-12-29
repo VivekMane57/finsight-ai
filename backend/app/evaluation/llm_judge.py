@@ -1,5 +1,5 @@
 import json
-from backend.app.services.llm_service import client
+from backend.app.services.llm_service import _chat
 
 
 class LLMJudge:
@@ -44,8 +44,7 @@ Return JSON:
 }}
 """
 
-        response = client.chat.completions.create(
-            model="gpt-4o-mini",
+        response = _chat(
             messages=[
                 {
                     "role": "system",

@@ -1,9 +1,9 @@
-import pickle
 import numpy as np
 from langsmith import traceable
 
 from backend.app.services.embedding_service import EmbeddingService
 from backend.app.services.bm25_store import BM25Store
+from backend.app.services.index_store import load_index
 from backend.app.services.reranker_service import RerankerService
 
 # Traced separately, so LangSmith shows where the search time goes.
@@ -28,11 +28,7 @@ class SearchService:
         """Return the reranker's top_k chunks, plus top_k // 2 more that FAISS and
         BM25 rank highly. The reranker tends to push down number-heavy tables."""
 
-        with open("vectorstore/faiss_index.pkl", "rb") as f:
-            index = pickle.load(f)
-
-        with open("vectorstore/chunks.pkl", "rb") as f:
-            chunks = pickle.load(f)
+        index, chunks, _ = load_index()
 
         query_embedding = np.array(embed_query(query)).astype("float32")
 

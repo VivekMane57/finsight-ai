@@ -4,11 +4,12 @@ import json
 import re
 import sys
 import urllib.request
+import uuid
 from pathlib import Path
 
-URL = "http://127.0.0.1:8000/chat/query"
-# Usage: python evaluate.py                      -> questions.csv, results.csv
-#        python evaluate.py questions_x.csv      -> results_x.csv
+BASE = "http://127.0.0.1:8000"
+URL = BASE + "/chat/query"
+# Usage: python evaluate.py questions_x.csv path/to/report.pdf   -> results_x.csv
 QUESTIONS = Path(sys.argv[1] if len(sys.argv) > 1 else "questions.csv")
 NAME = QUESTIONS.name
 RESULTS = QUESTIONS.with_name(
@@ -51,14 +52,35 @@ def contains(text, expected):
     return all(any(matches(v, d, e) for v, d in found) for e in expected)
 
 
+document_id = ""
+
+
+def upload(pdf):
+    """Index the PDF (instant if already saved) and return its document id."""
+    boundary = uuid.uuid4().hex
+    head = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; "
+            f"filename=\"{pdf.name}\"\r\nContent-Type: application/pdf\r\n\r\n")
+    body = head.encode() + pdf.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
+    request = urllib.request.Request(
+        BASE + "/documents/upload", body,
+        {"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    with urllib.request.urlopen(request, timeout=1800) as response:
+        return json.load(response)["document_id"]
+
+
 def ask(question):
     request = urllib.request.Request(
-        URL, json.dumps({"query": question}).encode(), {"Content-Type": "application/json"})
+        URL, json.dumps({"query": question}).encode(), {"Content-Type": "application/json", "X-Document-Id": document_id})
     with urllib.request.urlopen(request, timeout=300) as response:
         return json.load(response)
 
 
 def main():
+    global document_id
+    if len(sys.argv) < 3:
+        sys.exit("Usage: python evaluate.py questions.csv path/to/report.pdf")
+    print("Uploading the report...")
+    document_id = upload(Path(sys.argv[2]))
     rows = []
     errors = 0
     with open(QUESTIONS, encoding="utf-8-sig") as f:

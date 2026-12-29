@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { setDocumentId } from './api'
 import Documents, { type Indexed } from './pages/Documents'
 import Ask from './pages/Ask'
 import Reports from './pages/Reports'
@@ -14,15 +15,28 @@ const PAGES = [
   { id: 'eval', name: 'Quality Check', title: 'Answer quality check' },
 ] as const
 
+// Remembered per tab, so a page refresh keeps the report and other tabs keep their own.
+function savedDocument(): Indexed | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('document') ?? 'null') as Indexed | null
+    if (saved?.document_id) setDocumentId(saved.document_id)
+    return saved?.document_id ? saved : null
+  } catch {
+    return null
+  }
+}
+
 export default function App() {
   const [page, setPage] = useState<(typeof PAGES)[number]['id']>('docs')
-  const [doc, setDoc] = useState<Indexed | null>(null)
+  const [doc, setDoc] = useState<Indexed | null>(savedDocument)
   const current = PAGES.find((p) => p.id === page)!
   const enquiry = useRef<HTMLDivElement>(null)
   // The enquiry box appears under Documents after an upload.
   const showEnquiry = page === 'docs' && doc !== null
 
   function indexed(d: Indexed) {
+    setDocumentId(d.document_id)
+    try { sessionStorage.setItem('document', JSON.stringify(d)) } catch { /* storage blocked */ }
     setDoc(d)
     setTimeout(() => enquiry.current?.scrollIntoView({ behavior: 'smooth' }), 100)
   }
@@ -30,10 +44,10 @@ export default function App() {
   // Pages stay mounted so results survive switching sections.
   const views = {
     docs: <Documents doc={doc} onIndexed={indexed} />,
-    reports: <Reports />,
-    kpis: <KpisPage />,
+    reports: <Reports key={doc?.document_id} />,
+    kpis: <KpisPage key={doc?.document_id} />,
     credit: <CreditRisk />,
-    eval: <Evaluation />,
+    eval: <Evaluation key={doc?.document_id} />,
   }
 
   return (
@@ -56,7 +70,7 @@ export default function App() {
       <main className="wrap">
         <h1>{current.title}</h1>
         {PAGES.map((p) => <div key={p.id} hidden={page !== p.id}>{views[p.id]}</div>)}
-        <div ref={enquiry} hidden={!showEnquiry}><Ask key={doc?.filename ?? ''} /></div>
+        <div ref={enquiry} hidden={!showEnquiry}><Ask key={doc?.document_id ?? ''} /></div>
       </main>
       <footer className="wrap">For analysis and education only. Verify every figure against the source document.</footer>
     </>

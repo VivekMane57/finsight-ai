@@ -14,7 +14,7 @@ client = wrap_openai(AzureOpenAI(
 ))
 
 
-def _chat(messages: list[dict], max_tokens: int, temperature: float, stream: bool = False):
+def _chat(messages: list[dict], max_tokens: int, temperature: float, stream: bool = False, **extra):
     """Chat call that works for gpt-4o-mini and for GPT-5 / GPT-6 deployments."""
     model = os.getenv("AZURE_OPENAI_DEPLOYMENT", "")
 
@@ -26,6 +26,7 @@ def _chat(messages: list[dict], max_tokens: int, temperature: float, stream: boo
             temperature=temperature,
             max_tokens=max_tokens,
             stream=stream,
+            **extra,
         )
 
     # Newer models: Azure v1 endpoint, so no api_version is needed.
@@ -34,7 +35,7 @@ def _chat(messages: list[dict], max_tokens: int, temperature: float, stream: boo
         base_url=os.getenv("AZURE_OPENAI_ENDPOINT", "").rstrip("/") + "/openai/v1/",
     ))
     effort = os.getenv("LLM_REASONING_EFFORT", "none")
-    params = {"model": model, "messages": messages, "reasoning_effort": effort, "stream": stream}
+    params = {"model": model, "messages": messages, "reasoning_effort": effort, "stream": stream, **extra}
     if stream:
         # Streamed answers report token counts only when asked.
         params["stream_options"] = {"include_usage": True}

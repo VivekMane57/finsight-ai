@@ -1,12 +1,11 @@
 import json
-import os
-import pickle
 import re
 
 from pydantic import BaseModel, ValidationError
 
 from backend.app.services.search_service import SearchService
-from backend.app.services.llm_service import client
+from backend.app.services.index_store import load_index
+from backend.app.services.llm_service import _chat
 
 # key: (label, search query, is_ratio)
 METRICS = {
@@ -97,8 +96,7 @@ def build_metric(key, raw, sources):
 
 def page_text(page):
     """All indexed text of one page. The unit is often in a heading above the chunk."""
-    with open("vectorstore/chunks.pkl", "rb") as f:
-        chunks = pickle.load(f)
+    _, chunks, _ = load_index()
     return "\n".join(c for c in chunks if c.startswith(f"[PDF page {page}]\n"))
 
 
@@ -131,8 +129,8 @@ Never return a date or a year such as "March 31, 2025" as a value.
 Both values must come from the same source. If not clearly present, return {{}}.
 
 {context}"""
-    response = client.chat.completions.create(
-        model=os.getenv("AZURE_OPENAI_DEPLOYMENT"),
+    # _chat picks the right parameters for the deployed model.
+    response = _chat(
         messages=[{"role": "user", "content": prompt}],
         temperature=0,
         max_tokens=200,

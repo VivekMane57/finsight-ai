@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { api, useRequest } from '../api'
 import { Card, Status } from '../components/ui'
 
-export type Indexed = { filename: string; characters: number; chunks: number; embedding_dimension: number }
+export type Indexed = { document_id: string; filename: string; characters: number; chunks: number; embedding_dimension: number }
 
 // Links to each company's own website, so no PDF is stored in this project.
 const SAMPLES = [

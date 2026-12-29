@@ -1,4 +1,6 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+
+from backend.app.services.index_store import require_document
 
 from backend.app.api.documents import router as documents_router
 from backend.app.api.chat import router as chat_router
@@ -25,6 +27,7 @@ app.include_router(
 # Chat
 app.include_router(
     chat_router,
+    dependencies=[Depends(require_document)],
     prefix="/chat",
     tags=["Chat"]
 )
@@ -32,6 +35,7 @@ app.include_router(
 # Financial Analysis
 app.include_router(
     analysis_router,
+    dependencies=[Depends(require_document)],
     prefix="/analysis",
     tags=["Financial Analysis"]
 )
@@ -39,6 +43,7 @@ app.include_router(
 # KPI Dashboard
 app.include_router(
     kpi_router,
+    dependencies=[Depends(require_document)],
     prefix="/kpi",
     tags=["KPI Dashboard"]
 )
@@ -46,6 +51,7 @@ app.include_router(
 # LangGraph Agents
 app.include_router(
     agents_router,
+    dependencies=[Depends(require_document)],
     prefix="/agents",
     tags=["LangGraph Agents"]
 )
@@ -53,6 +59,7 @@ app.include_router(
 # Investment Analysis
 app.include_router(
     investment_router,
+    dependencies=[Depends(require_document)],
     prefix="/investment",
     tags=["Investment Analysis"]
 )
@@ -60,6 +67,7 @@ app.include_router(
 # Custom LLM Evaluation
 app.include_router(
     evaluation_router,
+    dependencies=[Depends(require_document)],
     prefix="/evaluation",
     tags=["LLM Evaluation"]
 )
@@ -67,6 +75,7 @@ app.include_router(
 # RAGAS Evaluation
 app.include_router(
     ragas_router,
+    dependencies=[Depends(require_document)],
     prefix="/ragas",
     tags=["RAGAS Evaluation"]
 )

@@ -5,9 +5,10 @@ import os
 import pickle
 import re
 import shutil
+import tempfile
 import time
 
-from backend.app.services import chunking, document_processor
+from backend.app.services import chunking, document_processor, index_store
 from backend.app.services.document_processor import DocumentProcessor
 from backend.app.services.chunking import ChunkingService
 from backend.app.services.embedding_service import EmbeddingService
@@ -17,12 +18,8 @@ from backend.app.services.bm25_store import BM25Store
 router = APIRouter()
 
 UPLOAD_DIR = "uploads"
-VECTORSTORE_DIR = "vectorstore"
-LIBRARY_DIR = os.path.join(VECTORSTORE_DIR, "library")  # one saved index per PDF
-INDEX_FILES = ["faiss_index.pkl", "chunks.pkl", "bm25_index.pkl"]
-
 os.makedirs(UPLOAD_DIR, exist_ok=True)
-os.makedirs(LIBRARY_DIR, exist_ok=True)
+os.makedirs(index_store.LIBRARY_DIR, exist_ok=True)
 
 MAX_BYTES = 100 * 1024 * 1024
 
@@ -60,24 +57,27 @@ def upload_document(file: UploadFile = File(...)):
         raise HTTPException(413, "PDF is larger than 100 MB.")
     file.file.seek(0)
 
-    file_path = os.path.join(UPLOAD_DIR, filename)
+    # Each upload works in its own folder, so two uploads cannot overwrite each other.
+    with tempfile.TemporaryDirectory(dir=UPLOAD_DIR) as work:
+        file_path = os.path.join(work, filename)
+        with open(file_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
 
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
+        document_id = index_key(file_path)
 
-    saved = os.path.join(LIBRARY_DIR, index_key(file_path))
-    meta_path = os.path.join(saved, "meta.json")
+        if index_store.exists(document_id):
+            meta_path = os.path.join(index_store.folder(document_id), "meta.json")
+            with open(meta_path, encoding="utf-8") as f:
+                result = json.load(f)
+            print(f"Loaded saved index in {time.perf_counter() - started:.1f}s", flush=True)
+        else:
+            result = build_index(file_path, document_id, work)
+            print(f"Indexed in {time.perf_counter() - started:.1f}s", flush=True)
 
-    if os.path.exists(meta_path):
-        # Already indexed: copy its index into place.
-        for name in INDEX_FILES:
-            shutil.copyfile(os.path.join(saved, name), os.path.join(VECTORSTORE_DIR, name))
-        with open(meta_path, encoding="utf-8") as f:
-            result = json.load(f)
-        result["filename"] = filename
-        print(f"Loaded saved index in {time.perf_counter() - started:.1f}s", flush=True)
-        return result
+    return {**result, "filename": filename, "document_id": document_id}
 
+
+def build_index(file_path: str, document_id: str, work: str) -> dict:
     extracted_text = DocumentProcessor.extract_pdf_text(file_path)
 
     chunks = ChunkingService.create_chunks(extracted_text)
@@ -87,18 +87,18 @@ def upload_document(file: UploadFile = File(...)):
 
     embeddings = EmbeddingService.create_embeddings(chunks)
 
-    faiss_index = FaissStore.build_index(embeddings)
+    built = os.path.join(work, "index")
+    os.makedirs(built)
 
-    BM25Store.build_index(chunks)
+    with open(os.path.join(built, "faiss_index.pkl"), "wb") as f:
+        pickle.dump(FaissStore.build_index(embeddings), f)
 
-    with open(os.path.join(VECTORSTORE_DIR, "faiss_index.pkl"), "wb") as f:
-        pickle.dump(faiss_index, f)
-
-    with open(os.path.join(VECTORSTORE_DIR, "chunks.pkl"), "wb") as f:
+    with open(os.path.join(built, "chunks.pkl"), "wb") as f:
         pickle.dump(chunks, f)
 
+    BM25Store.build_index(chunks, os.path.join(built, "bm25_index.pkl"))
+
     result = {
-        "filename": filename,
         "characters": len(extracted_text),
         "chunks": len(chunks),
         "embedding_dimension": len(embeddings[0]),
@@ -107,12 +107,17 @@ def upload_document(file: UploadFile = File(...)):
         "status": "hybrid_indexed"
     }
 
-    os.makedirs(saved, exist_ok=True)
-    for name in INDEX_FILES:
-        shutil.copyfile(os.path.join(VECTORSTORE_DIR, name), os.path.join(saved, name))
-    # Written last, so a half-saved index is never used.
-    with open(meta_path, "w", encoding="utf-8") as f:
+    with open(os.path.join(built, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(result, f)
 
-    print(f"Indexed in {time.perf_counter() - started:.1f}s", flush=True)
+    # The folder appears in the library only when it is complete.
+    target = index_store.folder(document_id)
+    if not index_store.exists(document_id):
+        shutil.rmtree(target, ignore_errors=True)
+        try:
+            os.replace(built, target)
+        except OSError:
+            if not index_store.exists(document_id):  # else another upload saved it first
+                raise
+
     return result
